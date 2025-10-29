@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu Café - Menú Virtual</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #7B0B0B;
+      --primary-light: #9d2c2c;
+      --white-color: #FFFFFF;
+      --light-gray: #F5F5F5;
+      --dark-gray: #333333;
+      --text-light: #666666;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--white-color);
+      color: var(--dark-gray);
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    
+    .header {
+      background-color: var(--primary-color);
+      color: var(--white-color);
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      height: 60px;
+    }
+    
+    .section-title {
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 0.5rem;
+      margin: 2.5rem 0 1.5rem;
+      font-weight: 600;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+    
+    .section-title i {
+      margin-right: 0.75rem;
+      font-size: 1.25rem;
+    }
+    
+    .product-card {
+      background-color: var(--white-color);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .product-image {
+      height: 160px;
+      width: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    
+    .product-card:hover .product-image {
+      transform: scale(1.05);
+    }
+    
+    .product-info {
+      padding: 1rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .product-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      color: var(--dark-gray);
+    }
+    
+    .product-description {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+    
+    .product-price {
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 1.1rem;
+    }
+    
+    .branch-switcher {
+      background-color: transparent;
+      color: var(--white-color);
+      border: 1px solid var(--white-color);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+    
+    .branch-switcher:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .branch-switcher i {
+      margin-right: 0.5rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo i {
+      margin-right: 0.5rem;
+    }
+
+    .section-container {
+      scroll-margin-top: 120px;
+    }
+
+    .menu-nav {
+      background-color: var(--white-color);
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      overflow-x: auto;
+      white-space: nowrap;
+       padding: 0.75rem 1rem;
+      border-bottom: 1px solid #eee;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      -webkit-overflow-scrolling: touch;
+      height: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .menu-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-nav a {
+      color: var(--primary-color);
+      padding: 0.6rem 1.2rem;
+      margin: 0 0.5rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      display: inline-block;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+     flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .menu-nav a:hover {
+      background-color: rgba(123, 11, 11, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .menu-nav a.active {
+      background-color: var(--primary-color);
+      color: var(--white-color);
+      box-shadow: 0 4px 8px rgba(123, 11, 11, 0.2);
+    }
+
+    .menu-container {
+      padding: 120px 1rem 3rem 1rem;
+      margin-top: 0;
+    }
+
+    .back-to-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background-color: var(--primary-color);
+      color: white;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .back-to-top:hover {
+      background-color: var(--primary-light);
+      transform: translateY(-3px);
+    }
+
+    .branch-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 0.2rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      margin-left: 0.5rem;
+    }
+
+    .splash-screen {
+      height: 100vh;
+      background: linear-gradient(135deg, var(--white-color) 0%, #f9f5f0 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .splash-screen::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%237b0b0b' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.5;
+      z-index: 0;
+    }
+    
+    .splash-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+    
+    .branch-button {
+      background-color: var(--primary-color);
+      color: var(--white-color);
+      padding: 1rem 1.5rem;
+      margin: 0.5rem 0;
+      border-radius: 0.75rem;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(123, 11, 11, 0.2);
+    }
+    
+    .branch-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(123, 11, 11, 0.3);
+      background-color: var(--primary-light);
+    }
+    
+    .branch-button i {
+      margin-right: 0.5rem;
+    }
+
+    /* Ocultar elementos */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mejoras para tablets */
+    @media (min-width: 768px) {
+      .header {
+        padding: 1rem 2rem;
+        height: 70px;
+      }
+      
+      .logo {
+        font-size: 1.5rem;
+      }
+      
+      .menu-nav {
+        padding: 1rem 1.5rem;
+        top: 70px;
+        height: 70px;
+      }
+      
+      .menu-nav a {
+        padding: 0.75rem 1.5rem;
+        margin: 0 0.5rem;
+        font-size: 1rem;
+      }
+      
+      .section-title {
+        font-size: 1.75rem;
+      }
+      
+      .menu-container {
+        padding: 140px 2rem 3rem 2rem;
+      }
+      
+      .product-image {
+        height: 180px;
+      }
+      
+      .product-info {
+        padding: 1.25rem;
+      }
+      
+      .product-title {
+        font-size: 1.125rem;
+      }
+      
+      .back-to-top {
+        bottom: 2rem;
+        right: 2rem;
+        width: 50px;
+        height: 50px;
+      }
+    }
+
+    /* Mejoras para desktop */
+    @media (min-width: 1024px) {
+      .menu-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 140px 1rem 3rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <img src="logo.png" alt="Tu Café Logo" class="w-32 h-32 rounded-full mb-8 object-cover mx-auto shadow-lg">
+      <h1 class="text-4xl font-bold text-center mb-6" style="color: #7B0B0B;">Tu Café</h1>
+      <h2 class="text-2xl font-medium text-center mb-10 text-gray-700">¿Dónde te encuentras?</h2>
+
+      <button id="branch-ronda-real" class="branch-button">
+        <i class="fas fa-map-marker-alt"></i> Ronda Real
+      </button>
+
+      <button id="branch-carulla" class="branch-button">
+        <i class="fas fa-map-marker-alt"></i> Carulla
+      </button>
+      
+        <button id="branch-gran-manzana" class="branch-button">
+        <i class="fas fa-map-marker-alt"></i> Gran Manzana
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu Screen -->
+  <div id="menu-screen" class="hidden">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <i class="fas fa-coffee"></i> Tu Café <span class="branch-badge" id="branch-name"></span>
+      </div>
+      <button id="change-branch" class="branch-switcher">
+        <i class="fas fa-exchange-alt"></i> Cambiar ubicación
+      </button>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="menu-nav">
+      <a href="#fritos" class="active">
+        <i class="fas fa-utensils mr-2"></i> Fritos
+      </a>
+      <a href="#horneados">
+        <i class="fas fa-bread-slice mr-2"></i> Horneados
+      </a>
+      <a href="#bebidas-frias">
+        <i class="fas fa-glass-whiskey mr-2"></i> Bebidas Frías
+      </a>
+      <a href="#bebidas-calientes">
+        <i class="fas fa-mug-hot mr-2"></i> Bebidas Calientes
+      </a>
+    </nav>
+
+    <!-- Menu Container -->
+    <div class="menu-container">
+      <!-- Fritos Section -->
+      <section id="fritos" class="section-container">
+        <h2 class="section-title text-2xl">
+          <i class="fas fa-utensils"></i> Fritos
+        </h2>
+        <div class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+
+      <!-- Horneados Section -->
+      <section id="horneados" class="section-container">
+        <h2 class="section-title text-2xl">
+          <i class="fas fa-bread-slice"></i> Horneados
+        </h2>
+        <div class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+
+      <!-- Bebidas Frías Section -->
+      <section id="bebidas-frias" class="section-container">
+        <h2 class="section-title text-2xl">
+          <i class="fas fa-glass-whiskey"></i> Bebidas Frías
+        </h2>
+        <div class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+
+      <!-- Bebidas Calientes Section -->
+      <section id="bebidas-calientes" class="section-container">
+        <h2 class="section-title text-2xl">
+          <i class="fas fa-mug-hot"></i> Bebidas Calientes
+        </h2>
+        <div class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="back-to-top">
+      <i class="fas fa-chevron-up"></i>
+    </div>
+  </div>
+
+  <script>
+    // Menu Data with different prices for Gran Manzana vs Carulla/Ronda Real
+    const menuData = {
+      fritos: [
+        {
+          id: 'f1',
+          title: 'Empanada de Maíz',
+          description: 'Deliciosa empanada de maíz rellena de pollo o carne',
+          granManzanaPrice: 2800,
+          carullaRondaPrice: 2500,
+          image: 'https://cdn.pixabay.com/photo/2019/08/30/09/17/empanadas-4441211_960_720.jpg'
+        },
+        {
+          id: 'f2',
+          title: 'Empanada de Harina',
+          description: 'Empanada de harina rellena de pollo, carne, jamón y queso o hawaiana',
+          granManzanaPrice: 2800,
+          carullaRondaPrice: 2500,
+          image: 'https://cdn.pixabay.com/photo/2017/09/22/11/15/empanada-2774998_960_720.jpg'
+        },
+        {
+          id: 'f3',
+          title: 'Arepa de Huevo',
+          description: 'Tradicional arepa de huevo rellena de pollo, carne o trifásico',
+          granManzanaPrice: 4000,
+          carullaRondaPrice: 3500,
+          image: 'https://cdn.pixabay.com/photo/2021/01/09/18/11/fried-plantain-5903827_960_720.jpg'
+        },
+        {
+          id: 'f4',
+          title: 'Buñuelos',
+          description: 'Deliciosos buñuelos fritos, esponjosos por dentro',
+          granManzanaPrice: 2800,
+          carullaRondaPrice: 2500,
+          image: 'https://cdn.pixabay.com/photo/2017/12/10/14/47/bu-3010626_960_720.jpg'
+        },
+        {
+          id: 'f5',
+          title: 'Kibbe',
+          description: 'Exquisito kibbe frito, crocante por fuera y jugoso por dentro',
+          granManzanaPrice: 2800,
+          carullaRondaPrice: 2500,
+          image: 'https://cdn.pixabay.com/photo/2016/11/06/23/31/breakfast-1804457_960_720.jpg'
+        },
+        {
+          id: 'f6',
+          title: 'Carimañola',
+          description: 'Carimañola rellena de carne, huevo y carne',
+          granManzanaPrice: 4000,
+          carullaRondaPrice: 3500,
+          image: 'https://cdn.pixabay.com/photo/2016/09/06/13/37/potatoes-1649370_960_720.jpg'
+        },
+        {
+          id: 'f7',
+          title: 'Papas Fritas',
+          description: 'Crujientes papas fritas, perfectas para acompañar',
+          granManzanaPrice: 2800,
+          carullaRondaPrice: 2500,
+          image: 'https://cdn.pixabay.com/photo/2016/11/20/09/06/bowl-1842294_960_720.jpg'
+        },
+        {
+          id: 'f8',
+          title: 'Deditos de Queso',
+          description: 'Deditos de queso crujientes y deliciosos',
+          granManzanaPrice: 3400,
+          carullaRondaPrice: 3000,
+          image: 'https://cdn.pixabay.com/photo/2018/04/13/17/12/vegetable-skewer-3317060_960_720.jpg'
+        }
+      ],
+      horneados: [
+        {
+          id: 'h1',
+          title: 'Empanadada',
+          description: 'Empanadada horneada rellena de pollo o carne',
+          granManzanaPrice: 4000,
+          carullaRondaPrice: 3500,
+          image: 'https://cdn.pixabay.com/photo/2016/03/27/22/38/cake-1284548_960_720.jpg'
+        },
+        {
+          id: 'h2',
+          title: 'Pastelito',
+          description: 'Pastelito horneado relleno de pollo, jamón y queso o trifásico',
+          granManzanaPrice: 5700,
+          carullaRondaPrice: 5000,
+          image: 'https://cdn.pixabay.com/photo/2017/09/14/14/33/pastelito-2749200_960_720.jpg'
+        },
+        {
+          id: 'h3',
+          title: 'Deditos Integrales',
+          description: 'Deditos integrales horneados rellenos de pollo con champiñones o queso con espinaca',
+          granManzanaPrice: 5700,
+          carullaRondaPrice: 5000,
+          image: 'https://cdn.pixabay.com/photo/2018/04/13/17/12/vegetable-skewer-3317060_960_720.jpg'
+        }
+      ],
+      bebidasFrias: [
+        {
+          id: 'bf1',
+          title: 'Batidos en Agua y Leche',
+          description: 'Batidos refrescantes en agua o leche (Fresa/Mora/Corozo/Maracuyá/Níspero/Sapote/Lulo)',
+          granManzanaPrice: 10300,
+          carullaRondaPrice: 9000,
+          image: 'https://cdn.pixabay.com/photo/2018/09/23/09/31/smoothie-3697014_960_720.jpg'
+        },
+        {
+          id: 'bf2',
+          title: 'Milo',
+          description: 'Refrescante Milo frío, energía y sabor',
+          granManzanaPrice: 10300,
+          carullaRondaPrice: 9000,
+          image: 'https://cdn.pixabay.com/photo/2016/11/29/13/22/drink-1869711_960_720.jpg'
+        },
+        {
+          id: 'bf3',
+          title: 'Nevados de Café',
+          description: 'Delicioso café nevado, cremoso y refrescante',
+          granManzanaPrice: 13800,
+          carullaRondaPrice: 12000,
+          image: 'https://cdn.pixabay.com/photo/2017/08/28/18/42/cold-brew-2690615_960_720.jpg'
+        }
+      ],
+      bebidasCalientes: [
+        {
+          id: 'bc1',
+          title: 'Café Americano',
+          description: 'Café americano suave y aromático',
+          granManzanaPrice: 4600,
+          carullaRondaPrice: 4000,
+          image: 'https://cdn.pixabay.com/photo/2016/04/26/16/58/coffee-1354786_960_720.jpg'
+        },
+        {
+          id: 'bc2',
+          title: 'Americano Doble',
+          description: 'Doble porción de café americano',
+          granManzanaPrice: 8000,
+          carullaRondaPrice: 7000,
+          image: 'https://cdn.pixabay.com/photo/2016/04/26/16/58/coffee-1354786_960_720.jpg'
+        },
+        {
+          id: 'bc3',
+          title: 'Café con Leche',
+          description: 'Café suave con leche vaporizada',
+          granManzanaPrice: 5700,
+          carullaRondaPrice: 5000,
+          image: 'https://cdn.pixabay.com/photo/2017/08/07/22/57/coffee-2608864_960_720.jpg'
+        },
+        {
+          id: 'bc4',
+          title: 'Chocolate',
+          description: 'Chocolate caliente cremoso y delicioso',
+          granManzanaPrice: 5700,
+          carullaRondaPrice: 5000,
+          image: 'https://cdn.pixabay.com/photo/2016/11/29/09/00/cocoa-1868436_960_720.jpg'
+        },
+        {
+          id: 'bc5',
+          title: 'Latte',
+          description: 'Espresso con abundante leche vaporizada',
+          granManzanaPrice: 5700,
+          carullaRondaPrice: 5000,
+          image: 'https://cdn.pixabay.com/photo/2016/11/08/05/29/latte-1807921_960_720.jpg'
+        },
+        {
+          id: 'bc6',
+          title: 'Expresso',
+          description: 'Shot de café expresso, intenso y aromático',
+          granManzanaPrice: 4600,
+          carullaRondaPrice: 4000,
+          image: 'https://cdn.pixabay.com/photo/2015/05/07/13/46/cappuccino-756490_960_720.jpg'
+        },
+        {
+          id: 'bc7',
+          title: 'Expresso Doble',
+          description: 'Doble shot de café expresso',
+          granManzanaPrice: 8000,
+          carullaRondaPrice: 7000,
+          image: 'https://cdn.pixabay.com/photo/2015/05/07/13/46/cappuccino-756490_960_720.jpg'
+        },
+        {
+          id: 'bc8',
+          title: 'Capuccino',
+          description: 'Espresso con leche vaporizada y espuma de leche',
+          granManzanaPrice: 8000,
+          carullaRondaPrice: 7000,
+          image: 'https://cdn.pixabay.com/photo/2015/05/07/13/46/cappuccino-756490_960_720.jpg'
+        },
+        {
+          id: 'bc9',
+          title: 'Mocachino',
+          description: 'Deliciosa combinación de café, chocolate y leche',
+          granManzanaPrice: 9200,
+          carullaRondaPrice: 8000,
+          image: 'https://cdn.pixabay.com/photo/2017/03/09/22/34/coffee-2129840_960_720.jpg'
+        }
+      ]
+    };
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check if a branch is already selected
+      const selectedBranch = localStorage.getItem('tucafe_branch');
+      
+      if (selectedBranch) {
+        // Skip splash screen and show menu
+        showMenu(selectedBranch);
+      }
+
+      // Branch selection events
+      document.getElementById('branch-gran-manzana').addEventListener('click', () => {
+        setBranch('Gran Manzana');
+      });
+      
+      document.getElementById('branch-carulla').addEventListener('click', () => {
+        setBranch('Carulla');
+      });
+      
+      document.getElementById('branch-ronda-real').addEventListener('click', () => {
+        setBranch('Ronda Real');
+      });
+
+      // Change branch event
+      document.getElementById('change-branch').addEventListener('click', () => {
+        localStorage.removeItem('tucafe_branch');
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('splash-screen').classList.remove('hidden');
+        
+        // Scroll to top of splash screen
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+
+      // Back to top button
+      const backToTopBtn = document.getElementById('back-to-top');
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+
+      // Show/hide back to top button based on scroll position
+      window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+          backToTopBtn.classList.add('visible');
+        } else {
+          backToTopBtn.classList.remove('visible');
+        }
+        
+        // Update active navigation link based on scroll position
+        updateActiveNavLink();
+      });
+
+      // Handle smooth scrolling for navigation
+      document.querySelectorAll('.menu-nav a').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          
+          const targetId = this.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 100,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+    });
+
+    // Update active navigation link based on scroll position
+    function updateActiveNavLink() {
+      const sections = document.querySelectorAll('.section-container');
+      const navLinks = document.querySelectorAll('.menu-nav a');
+      
+      let currentSection = '';
+      
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        const sectionHeight = section.clientHeight;
+        
+        if (window.pageYOffset >= sectionTop && window.pageYOffset < sectionTop + sectionHeight) {
+          currentSection = section.getAttribute('id');
+        }
+      });
+      
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${currentSection}`) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    // Set the selected branch and show menu
+    function setBranch(branch) {
+      localStorage.setItem('tucafe_branch', branch);
+      showMenu(branch);
+    }
+
+    // Show menu based on selected branch
+    function showMenu(branch) {
+      // Hide splash screen and show menu
+      document.getElementById('splash-screen').classList.add('hidden');
+      document.getElementById('menu-screen').classList.remove('hidden');
+      document.getElementById('branch-name').textContent = branch;
+
+      // Load products
+      loadProducts('fritos', menuData.fritos, branch);
+      loadProducts('horneados', menuData.horneados, branch);
+      loadProducts('bebidas-frias', menuData.bebidasFrias, branch);
+      loadProducts('bebidas-calientes', menuData.bebidasCalientes, branch);
+      
+      // Force scroll to top of menu after content is loaded
+      setTimeout(() => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      }, 50);
+    }
+
+    // Load products for a section
+    function loadProducts(sectionId, products, branch) {
+      const section = document.querySelector(`#${sectionId} .product-grid`);
+      section.innerHTML = '';
+
+      products.forEach(product => {
+        // Calculate price based on branch
+        let price;
+        if (branch === 'Gran Manzana') {
+          price = product.granManzanaPrice;
+        } else {
+          // Carulla and Ronda Real have the same prices
+          price = product.carullaRondaPrice;
+        }
+
+        // Create product card
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.title}" class="product-image">
+          <div class="product-info">
+            <h3 class="product-title">${product.title}</h3>
+            <p class="product-description">${product.description}</p>
+            <p class="product-price">$${price.toLocaleString('es-CO')}</p>
+          </div>
+        `;
+        section.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
